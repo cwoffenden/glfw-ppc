@@ -174,10 +174,12 @@ GLFWbool _glfwCreateContextNSGL(_GLFWwindow* window,
     }
     else
 #endif /*MAC_OS_X_VERSION_MAX_ALLOWED*/
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 1070
     if (ctxconfig->major >= 3)
     {
         ADD_ATTR2(NSOpenGLPFAOpenGLProfile, NSOpenGLProfileVersion3_2Core);
     }
+#endif
 
     if (ctxconfig->major <= 2)
     {

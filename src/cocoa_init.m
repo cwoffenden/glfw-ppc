@@ -301,11 +301,14 @@ int _glfwPlatformInit(void)
     _glfw.ns.autoreleasePool = [[NSAutoreleasePool alloc] init];
 
     _glfw.ns.listener = [[GLFWLayoutListener alloc] init];
+    // TODO: implement
+    /*
     [[NSDistributedNotificationCenter defaultCenter]
         addObserver:_glfw.ns.listener
            selector:@selector(selectedKeyboardInputSourceChanged:)
                name:(__bridge NSString*)kTISNotifySelectedKeyboardInputSourceChanged
              object:nil];
+     */
 
 #if defined(_GLFW_USE_CHDIR)
     changeToResourcesDirectory();
@@ -355,10 +358,13 @@ void _glfwPlatformTerminate(void)
 
     if (_glfw.ns.listener)
     {
+        // TODO: implement
+        /*
         [[NSDistributedNotificationCenter defaultCenter]
             removeObserver:_glfw.ns.listener
                       name:(__bridge NSString*)kTISNotifySelectedKeyboardInputSourceChanged
                     object:nil];
+         */
         [[NSDistributedNotificationCenter defaultCenter]
             removeObserver:_glfw.ns.listener];
         [_glfw.ns.listener release];

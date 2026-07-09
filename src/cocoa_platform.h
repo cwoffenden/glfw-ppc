@@ -120,7 +120,8 @@ typedef struct _GLFWlibraryNS
 typedef struct _GLFWmonitorNS
 {
     CGDirectDisplayID   displayID;
-    CGDisplayModeRef    previousMode;
+//  CGDisplayModeRef    previousMode;
+    void*               previousMode;
     uint32_t            unitNumber;
 
 } _GLFWmonitorNS;

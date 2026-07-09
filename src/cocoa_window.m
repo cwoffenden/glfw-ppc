@@ -239,7 +239,11 @@ static const NSRange kEmptyRange = { NSNotFound, 0 };
         centerCursor(window);
 
     const NSRect contentRect = [window->ns.view frame];
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 1070
     const NSRect fbRect = [window->ns.view convertRectToBacking:contentRect];
+#else
+    const NSRect fbRect = contentRect;
+#endif
 
     _glfwInputFramebufferSize(window, fbRect.size.width, fbRect.size.height);
     _glfwInputWindowSize(window, contentRect.size.width, contentRect.size.height);
@@ -510,7 +514,11 @@ static const NSRange kEmptyRange = { NSNotFound, 0 };
 - (void)viewDidChangeBackingProperties
 {
     const NSRect contentRect = [window->ns.view frame];
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 1070
     const NSRect fbRect = [window->ns.view convertRectToBacking:contentRect];
+#else
+    const NSRect fbRect = contentRect;
+#endif
 
     _glfwInputFramebufferSize(window, fbRect.size.width, fbRect.size.height);
 }
@@ -587,6 +595,7 @@ static const NSRange kEmptyRange = { NSNotFound, 0 };
 {
     double deltaX, deltaY;
 
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 1070
     deltaX = [event scrollingDeltaX];
     deltaY = [event scrollingDeltaY];
 
@@ -595,6 +604,10 @@ static const NSRange kEmptyRange = { NSNotFound, 0 };
         deltaX *= 0.1;
         deltaY *= 0.1;
     }
+#else
+    deltaX = [event deltaX];
+    deltaY = [event deltaY];
+#endif
 
     if (fabs(deltaX) > 0.0 || fabs(deltaY) > 0.0)
         _glfwInputScroll(window, deltaX, deltaY);
@@ -798,16 +811,15 @@ static NSString* findAppName(void)
     NSDictionary* infoDictionary = [[NSBundle mainBundle] infoDictionary];
 
     // Keys to search for as potential application names
-    NSString* GLFWNameKeys[] =
-    {
+    NSArray* GLFWNameKeys = [NSArray arrayWithObjects:
         @"CFBundleDisplayName",
         @"CFBundleName",
         @"CFBundleExecutable",
-    };
+        nil];
 
-    for (i = 0;  i < sizeof(GLFWNameKeys) / sizeof(GLFWNameKeys[0]);  i++)
+    for (i = 0;  i < [GLFWNameKeys count];  i++)
     {
-        id name = [infoDictionary objectForKey:GLFWNameKeys[i]];
+        id name = [infoDictionary objectForKey:[GLFWNameKeys objectAtIndex:i]];
         if (name &&
             [name isKindOfClass:[NSString class]] &&
             ![name isEqualToString:@""])
@@ -916,8 +928,10 @@ static GLFWbool initializeAppKit(void)
                              toTarget:NSApp
                            withObject:nil];
 
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 1060
     // In case we are unbundled, make us a proper UI application
     [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+#endif
 
 #if defined(_GLFW_USE_MENUBAR)
     // Menu bar setup must go between sharedApplication above and
@@ -988,8 +1002,10 @@ static GLFWbool createNativeWindow(_GLFWwindow* window,
     {
         [window->ns.object center];
 
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 1070
         if (wndconfig->resizable)
             [window->ns.object setCollectionBehavior:NSWindowCollectionBehaviorFullScreenPrimary];
+#endif
 
         if (wndconfig->floating)
             [window->ns.object setLevel:NSFloatingWindowLevel];
@@ -1000,16 +1016,20 @@ static GLFWbool createNativeWindow(_GLFWwindow* window,
 
     window->ns.view = [[GLFWContentView alloc] initWithGlfwWindow:window];
 
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 1070
 #if defined(_GLFW_USE_RETINA)
     [window->ns.view setWantsBestResolutionOpenGLSurface:YES];
 #endif /*_GLFW_USE_RETINA*/
+#endif
 
     [window->ns.object makeFirstResponder:window->ns.view];
     [window->ns.object setTitle:[NSString stringWithUTF8String:wndconfig->title]];
     [window->ns.object setDelegate:window->ns.delegate];
     [window->ns.object setAcceptsMouseMovedEvents:YES];
     [window->ns.object setContentView:window->ns.view];
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 1070
     [window->ns.object setRestorable:NO];
+#endif
 
     return GLFW_TRUE;
 }
@@ -1163,7 +1183,11 @@ void _glfwPlatformSetWindowAspectRatio(_GLFWwindow* window, int numer, int denom
 void _glfwPlatformGetFramebufferSize(_GLFWwindow* window, int* width, int* height)
 {
     const NSRect contentRect = [window->ns.view frame];
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 1070
     const NSRect fbRect = [window->ns.view convertRectToBacking:contentRect];
+#else
+    const NSRect fbRect = contentRect;
+#endif
 
     if (width)
         *width = (int) fbRect.size.width;
@@ -1263,7 +1287,9 @@ void _glfwPlatformSetWindowMonitor(_GLFWwindow* window,
     _glfwInputWindowMonitorChange(window, monitor);
 
     const NSUInteger styleMask = getStyleMask(window);
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 1060
     [window->ns.object setStyleMask:styleMask];
+#endif
     [window->ns.object makeFirstResponder:window->ns.view];
 
     NSRect contentRect;
@@ -1437,7 +1463,11 @@ void _glfwPlatformSetCursorPos(_GLFWwindow* window, double x, double y)
     else
     {
         const NSRect localRect = NSMakeRect(x, contentRect.size.height - y - 1, 0, 0);
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 1070
         const NSRect globalRect = [window->ns.object convertRectToScreen:localRect];
+#else
+        const NSRect globalRect = localRect;
+#endif
         const NSPoint globalPoint = globalRect.origin;
 
         CGWarpMouseCursorPosition(CGPointMake(globalPoint.x,

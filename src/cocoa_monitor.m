@@ -74,6 +74,8 @@ static char* getDisplayName(CGDirectDisplayID displayID)
 
 // Check whether the display mode should be included in enumeration
 //
+// TODO: implement
+/*
 static GLFWbool modeIsGood(CGDisplayModeRef mode)
 {
     uint32_t flags = CGDisplayModeGetIOFlags(mode);
@@ -97,9 +99,12 @@ static GLFWbool modeIsGood(CGDisplayModeRef mode)
     CFRelease(format);
     return GLFW_TRUE;
 }
+ */
 
 // Convert Core Graphics display mode to GLFW video mode
 //
+// TODO: implement
+/*
 static GLFWvidmode vidmodeFromCGDisplayMode(CGDisplayModeRef mode,
                                             CVDisplayLinkRef link)
 {
@@ -133,9 +138,12 @@ static GLFWvidmode vidmodeFromCGDisplayMode(CGDisplayModeRef mode,
     CFRelease(format);
     return result;
 }
+ */
 
 // Starts reservation for display fading
 //
+// TODO: implement
+/*
 static CGDisplayFadeReservationToken beginFadeReservation(void)
 {
     CGDisplayFadeReservationToken token = kCGDisplayFadeReservationInvalidToken;
@@ -156,7 +164,7 @@ static void endFadeReservation(CGDisplayFadeReservationToken token)
         CGReleaseDisplayFadeReservation(token);
     }
 }
-
+ */
 
 //////////////////////////////////////////////////////////////////////////
 //////                       GLFW internal API                      //////
@@ -166,6 +174,8 @@ static void endFadeReservation(CGDisplayFadeReservationToken token)
 //
 GLFWbool _glfwSetVideoModeNS(_GLFWmonitor* monitor, const GLFWvidmode* desired)
 {
+    // TODO: implement
+    /*
     CFArrayRef modes;
     CFIndex count, i;
     CVDisplayLinkRef link;
@@ -218,12 +228,17 @@ GLFWbool _glfwSetVideoModeNS(_GLFWmonitor* monitor, const GLFWvidmode* desired)
     }
 
     return GLFW_TRUE;
+     */
+    _glfwInputError(GLFW_PLATFORM_ERROR, "Cocoa: missing implementation");
+    return GLFW_FALSE;
 }
 
 // Restore the previously saved (original) video mode
 //
 void _glfwRestoreVideoModeNS(_GLFWmonitor* monitor)
 {
+    // TODO: implement
+    /*
     if (monitor->ns.previousMode)
     {
         CGDisplayFadeReservationToken token = beginFadeReservation();
@@ -234,6 +249,8 @@ void _glfwRestoreVideoModeNS(_GLFWmonitor* monitor)
         CGDisplayModeRelease(monitor->ns.previousMode);
         monitor->ns.previousMode = NULL;
     }
+     */
+    _glfwInputError(GLFW_PLATFORM_ERROR, "Cocoa: missing implementation");
 }
 
 
@@ -300,6 +317,8 @@ void _glfwPlatformGetMonitorPos(_GLFWmonitor* monitor, int* xpos, int* ypos)
 
 GLFWvidmode* _glfwPlatformGetVideoModes(_GLFWmonitor* monitor, int* count)
 {
+    // TODO: implement
+    /*
     CFArrayRef modes;
     CFIndex found, i, j;
     GLFWvidmode* result;
@@ -338,10 +357,15 @@ GLFWvidmode* _glfwPlatformGetVideoModes(_GLFWmonitor* monitor, int* count)
     CFRelease(modes);
     CVDisplayLinkRelease(link);
     return result;
+     */
+    *count = 0;
+    return NULL;
 }
 
 void _glfwPlatformGetVideoMode(_GLFWmonitor* monitor, GLFWvidmode *mode)
 {
+    // TODO: implement
+    /*
     CGDisplayModeRef displayMode;
     CVDisplayLinkRef link;
 
@@ -352,6 +376,7 @@ void _glfwPlatformGetVideoMode(_GLFWmonitor* monitor, GLFWvidmode *mode)
     CGDisplayModeRelease(displayMode);
 
     CVDisplayLinkRelease(link);
+     */
 }
 
 void _glfwPlatformGetGammaRamp(_GLFWmonitor* monitor, GLFWgammaramp* ramp)
